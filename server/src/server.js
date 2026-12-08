@@ -200,6 +200,8 @@ io.on("connection", (socket) => {
       return;
     }
 
+    room.gameStarted = true;
+
     io.to(room.code).emit("game-started", {
       code: room.code,
       players: room.players,
@@ -210,6 +212,101 @@ io.on("connection", (socket) => {
     }
 
     console.log(`Game started in room ${room.code}`);
+  });
+
+  // Change a player's life total.
+  socket.on("change-life", (data = {}, callback) => {
+    const room = getRoomByPlayer(socket.id);
+
+    if (!room) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "You are not in a game room.",
+        });
+      }
+      return;
+    }
+
+    if (!room.gameStarted) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "The game has not started.",
+        });
+      }
+      return;
+    }
+
+    const player = room.players.find((item) => item.id === socket.id);
+
+    if (!player) {
+      return;
+    }
+
+    if (
+      typeof data.amount !== "number" ||
+      !Number.isInteger(data.amount) ||
+      data.amount < -1000 ||
+      data.amount > 1000
+    ) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "Invalid life total change.",
+        });
+      }
+      return;
+    }
+
+    player.life += data.amount;
+
+    io.to(room.code).emit("life-updated", {
+      playerId: player.id,
+      life: player.life,
+    });
+
+    if (typeof callback === "function") {
+      callback({
+        success: true,
+        life: player.life,
+      });
+    }
+  });
+
+  // Reset a player's life total.
+  socket.on("reset-life", (callback) => {
+    const room = getRoomByPlayer(socket.id);
+
+    if (!room || !room.gameStarted) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "No active game found.",
+        });
+      }
+      return;
+    }
+
+    const player = room.players.find((item) => item.id === socket.id);
+
+    if (!player) {
+      return;
+    }
+
+    player.life = 40;
+
+    io.to(room.code).emit("life-updated", {
+      playerId: player.id,
+      life: player.life,
+    });
+
+    if (typeof callback === "function") {
+      callback({
+        success: true,
+        life: player.life,
+      });
+    }
   });
 
   socket.on("leave-room", (callback) => {
