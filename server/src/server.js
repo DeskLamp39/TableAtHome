@@ -309,6 +309,77 @@ io.on("connection", (socket) => {
     }
   });
 
+  // Change commander damage received from an opponent.
+  socket.on("change-commander-damage", (data = {}, callback) => {
+    const room = getRoomByPlayer(socket.id);
+
+    if (!room || !room.gameStarted) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "No active game found.",
+        });
+      }
+      return;
+    }
+
+    const receivingPlayer = room.players.find(
+      (player) => player.id === socket.id,
+    );
+
+    const attackingPlayer = room.players.find(
+      (player) => player.id === data.attackingPlayerId,
+    );
+
+    if (
+      !receivingPlayer ||
+      !attackingPlayer ||
+      attackingPlayer.id === receivingPlayer.id
+    ) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "Invalid attacking player.",
+        });
+      }
+      return;
+    }
+
+    if (
+      typeof data.amount !== "number" ||
+      !Number.isInteger(data.amount) ||
+      data.amount < -1000 ||
+      data.amount > 1000
+    ) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "Invalid damage amount.",
+        });
+      }
+      return;
+    }
+
+    const currentDamage =
+      receivingPlayer.commanderDamage[attackingPlayer.id] || 0;
+    const newDamage = Math.max(0, currentDamage + data.amount);
+
+    receivingPlayer.commanderDamage[attackingPlayer.id] = newDamage;
+
+    io.to(room.code).emit("commander-damage-updated", {
+      receivingPlayerId: receivingPlayer.id,
+      attackingPlayerId: attackingPlayer.id,
+      damage: newDamage,
+    });
+
+    if (typeof callback === "function") {
+      callback({
+        success: true,
+        damage: newDamage,
+      });
+    }
+  });
+
   socket.on("leave-room", (callback) => {
     const room = leaveRoom(socket.id);
 

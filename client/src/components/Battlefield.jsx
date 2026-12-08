@@ -6,6 +6,11 @@ function Battlefield({ players, currentPlayerId }) {
   const [playerLives, setPlayerLives] = useState(() =>
     Object.fromEntries(players.map((player) => [player.id, player.life ?? 40])),
   );
+  const [commanderDamage, setCommanderDamage] = useState(() =>
+    Object.fromEntries(
+      players.map((player) => [player.id, player.commanderDamage ?? {}]),
+    ),
+  );
 
   useEffect(() => {
     function handleLifeUpdate(data) {
@@ -15,10 +20,22 @@ function Battlefield({ players, currentPlayerId }) {
       }));
     }
 
+    function handleCommanderDamageUpdate(data) {
+      setCommanderDamage((currentDamage) => ({
+        ...currentDamage,
+        [data.receivingPlayerId]: {
+          ...currentDamage[data.receivingPlayerId],
+          [data.attackingPlayerId]: data.damage,
+        },
+      }));
+    }
+
     socket.on("life-updated", handleLifeUpdate);
+    socket.on("commander-damage-updated", handleCommanderDamageUpdate);
 
     return () => {
       socket.off("life-updated", handleLifeUpdate);
+      socket.off("commander-damage-updated", handleCommanderDamageUpdate);
     };
   }, []);
 
@@ -38,6 +55,20 @@ function Battlefield({ players, currentPlayerId }) {
     });
   }
 
+  function changeCommanderDamage(attackingPlayerId, amount) {
+    socket.emit(
+      "change-commander-damage",
+      { attackingPlayerId, amount },
+      (response) => {
+        if (!response?.success) {
+          console.error(
+            response?.message ?? "Could not change commander damage.",
+          );
+        }
+      },
+    );
+  }
+
   const opponents = players.filter((player) => player.id !== currentPlayerId);
   const currentPlayer = players.find(
     (player) => player.id === currentPlayerId,
@@ -45,6 +76,10 @@ function Battlefield({ players, currentPlayerId }) {
 
   function PlayerPanel({ player, isCurrentPlayer = false }) {
     const life = playerLives[player.id] ?? player.life ?? 40;
+    const damageReceived = commanderDamage[player.id] ?? {};
+    const playerOpponents = players.filter(
+      (opponent) => opponent.id !== player.id,
+    );
 
     return (
       <section
@@ -78,6 +113,59 @@ function Battlefield({ players, currentPlayerId }) {
             </button>
           </div>
         )}
+
+        <div className="commander-damage-section">
+          <h3>Commander Damage</h3>
+
+          {playerOpponents.map((opponent) => {
+            const damage = damageReceived[opponent.id] ?? 0;
+            const isLethal = damage >= 21;
+
+            return (
+              <div className="commander-damage-row" key={opponent.id}>
+                <div className="commander-damage-info">
+                  <span>{opponent.name}</span>
+                  <strong className={isLethal ? "commander-lethal" : ""}>
+                    {damage}/21
+                  </strong>
+                </div>
+
+                {isCurrentPlayer && (
+                  <div className="commander-damage-controls">
+                    <button
+                      aria-label={`Decrease damage from ${opponent.name}`}
+                      onClick={() =>
+                        changeCommanderDamage(opponent.id, -1)
+                      }
+                    >
+                      −
+                    </button>
+                    <button
+                      aria-label={`Increase damage from ${opponent.name}`}
+                      onClick={() => changeCommanderDamage(opponent.id, 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
+
+                <div
+                  className="commander-damage-bar"
+                  role="meter"
+                  aria-label={`Commander damage from ${opponent.name}`}
+                  aria-valuemin={0}
+                  aria-valuemax={21}
+                  aria-valuenow={Math.min(damage, 21)}
+                >
+                  <div
+                    className={`commander-damage-fill${isLethal ? " commander-damage-lethal-fill" : ""}`}
+                    style={{ width: `${Math.min((damage / 21) * 100, 100)}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
         <div className="player-zones">
           <div className="zone-placeholder">
