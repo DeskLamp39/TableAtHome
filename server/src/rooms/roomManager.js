@@ -32,6 +32,7 @@ function createRoom(socketId, playerName) {
     name: playerName,
     seat: 1,
     isHost: true,
+    life: 40,
   };
 
   const room = {
@@ -88,6 +89,7 @@ function joinRoom(code, socketId, playerName) {
     name: playerName,
     seat: availableSeat,
     isHost: false,
+    life: 40,
   };
 
   room.players.push(player);
