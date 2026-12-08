@@ -166,6 +166,52 @@ io.on("connection", (socket) => {
     console.log(`${playerName} joined room ${room.code}`);
   });
 
+  // Start the game (host only).
+  socket.on("start-game", (callback) => {
+    const room = getRoomByPlayer(socket.id);
+
+    if (!room) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "You are not in a game room.",
+        });
+      }
+      return;
+    }
+
+    if (room.hostId !== socket.id) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "Only the host can start the game.",
+        });
+      }
+      return;
+    }
+
+    if (room.players.length !== 4) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "Four players are required to start.",
+        });
+      }
+      return;
+    }
+
+    io.to(room.code).emit("game-started", {
+      code: room.code,
+      players: room.players,
+    });
+
+    if (typeof callback === "function") {
+      callback({ success: true });
+    }
+
+    console.log(`Game started in room ${room.code}`);
+  });
+
   socket.on("leave-room", (callback) => {
     const room = leaveRoom(socket.id);
 

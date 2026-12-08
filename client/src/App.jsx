@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import socket from "./services/socket";
 import GameLobby from "./components/GameLobby";
+import Battlefield from "./components/Battlefield";
 import "./App.css";
 
 function App() {
@@ -8,6 +9,8 @@ function App() {
   const [playerName, setPlayerName] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [room, setRoom] = useState(null);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gamePlayers, setGamePlayers] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -18,6 +21,8 @@ function App() {
     socket.on("disconnect", () => {
       setConnectionStatus("Offline");
       setRoom(null);
+      setGameStarted(false);
+      setGamePlayers([]);
       setError("Disconnected from the server.");
     });
 
@@ -34,6 +39,11 @@ function App() {
       socket.off("connect_error");
       socket.disconnect();
     };
+  }, []);
+
+  const handleStartGame = useCallback((gameData) => {
+    setGamePlayers(gameData.players);
+    setGameStarted(true);
   }, []);
 
   function createGame() {
@@ -89,8 +99,24 @@ function App() {
     );
   }
 
+  if (gameStarted) {
+    return (
+      <Battlefield players={gamePlayers} currentPlayerId={socket.id} />
+    );
+  }
+
   if (room) {
-    return <GameLobby room={room} onLeave={() => setRoom(null)} />;
+    return (
+      <GameLobby
+        room={room}
+        onLeave={() => {
+          setRoom(null);
+          setGameStarted(false);
+          setGamePlayers([]);
+        }}
+        onStartGame={handleStartGame}
+      />
+    );
   }
 
   return (

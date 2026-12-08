@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import socket from "../services/socket";
 import "./GameLobby.css";
 
-function GameLobby({ room, onLeave }) {
+function GameLobby({ room, onLeave, onStartGame }) {
   const [players, setPlayers] = useState(room.players);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     function handleRoomUpdate(updatedRoom) {
@@ -12,20 +13,44 @@ function GameLobby({ room, onLeave }) {
       }
     }
 
+    function handleGameStarted(gameData) {
+      if (gameData.code === room.code) {
+        onStartGame(gameData);
+      }
+    }
+
     socket.on("room-updated", handleRoomUpdate);
+    socket.on("game-started", handleGameStarted);
 
     return () => {
       socket.off("room-updated", handleRoomUpdate);
+      socket.off("game-started", handleGameStarted);
     };
-  }, [room.code]);
+  }, [room.code, onStartGame]);
 
   function leaveRoom() {
     socket.emit("leave-room", (response) => {
-      if (response?.success) {
+      if (response.success) {
         onLeave();
+      } else {
+        setError(response.message);
       }
     });
   }
+
+  function startGame() {
+    setError("");
+
+    socket.emit("start-game", (response) => {
+      if (!response.success) {
+        setError(response.message);
+      }
+    });
+  }
+
+  const isHost = players.some(
+    (player) => player.id === socket.id && player.isHost,
+  );
 
   return (
     <main className="lobby-page">
@@ -43,6 +68,7 @@ function GameLobby({ room, onLeave }) {
         <div className="invite-code">
           <p>ROOM INVITE CODE</p>
           <strong>{room.code}</strong>
+
           <button
             className="copy-code-button"
             onClick={() => navigator.clipboard.writeText(room.code)}
@@ -76,9 +102,25 @@ function GameLobby({ room, onLeave }) {
           })}
         </div>
 
-        <p className="lobby-message">
-          Share the invite code with your friends.
-        </p>
+        {error && <p className="error-message">{error}</p>}
+
+        <p className="lobby-message">Share the invite code with your friends.</p>
+
+        {isHost && (
+          <button
+            className="primary-button start-game-button"
+            onClick={startGame}
+            disabled={players.length !== 4}
+          >
+            {players.length === 4
+              ? "Start Game"
+              : `Waiting for ${4 - players.length} more player(s)`}
+          </button>
+        )}
+
+        {!isHost && (
+          <p className="lobby-message">Waiting for the host to start the game.</p>
+        )}
 
         <button
           className="secondary-button leave-button"
