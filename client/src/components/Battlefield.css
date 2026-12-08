@@ -108,6 +108,83 @@
   font-size: 0.75rem;
 }
 
+.commander-damage-section {
+  margin: 15px 0;
+  padding: 12px;
+  border-radius: 7px;
+  background: #151d29;
+}
+
+.commander-damage-section h3 {
+  margin: 0 0 12px;
+  color: #c4a66e;
+  font-size: 0.85rem;
+}
+
+.commander-damage-row {
+  margin-bottom: 12px;
+}
+
+.commander-damage-row:last-child {
+  margin-bottom: 0;
+}
+
+.commander-damage-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: #aab4c2;
+  font-size: 0.75rem;
+}
+
+.commander-damage-info strong {
+  color: #f1f5f9;
+}
+
+.commander-damage-info .commander-lethal {
+  color: #f87171;
+}
+
+.commander-damage-controls {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.commander-damage-controls button {
+  width: 27px;
+  height: 25px;
+  border: 1px solid #526176;
+  border-radius: 4px;
+  background: #202a38;
+  color: #f1f5f9;
+  cursor: pointer;
+}
+
+.commander-damage-controls button:hover {
+  background: #39485d;
+}
+
+.commander-damage-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #394454;
+}
+
+.commander-damage-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: #b99b62;
+  transition: width 0.2s ease;
+}
+
+.commander-damage-lethal-fill {
+  background: #ef4444;
+}
+
 .player-zones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
