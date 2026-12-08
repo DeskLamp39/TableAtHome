@@ -272,3 +272,50 @@
     padding: 22px;
   }
 }
+
+/* Player name and room entry */
+.player-entry {
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: -30px auto 30px;
+}
+
+.player-entry label {
+  color: #c4a66e;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.player-entry input,
+.room-code-input {
+  min-height: 45px;
+  width: 100%;
+  padding: 0 13px;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  outline: none;
+  background-color: #151d29;
+  color: #f1f5f9;
+  font-size: 0.95rem;
+}
+
+.player-entry input:focus,
+.room-code-input:focus {
+  border-color: #c4a66e;
+}
+
+.room-code-input {
+  margin-top: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.error-message {
+  max-width: 600px;
+  margin: -10px auto 25px;
+  color: #f87171;
+  text-align: center;
+  font-size: 0.9rem;
+}

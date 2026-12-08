@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import socket from "./services/socket";
+import GameLobby from "./components/GameLobby";
 import "./App.css";
 
 function App() {
   const [connectionStatus, setConnectionStatus] = useState("Connecting...");
+  const [playerName, setPlayerName] = useState("");
+  const [roomCode, setRoomCode] = useState("");
+  const [room, setRoom] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     socket.on("connect", () => {
@@ -12,10 +17,12 @@ function App() {
 
     socket.on("disconnect", () => {
       setConnectionStatus("Offline");
+      setRoom(null);
+      setError("Disconnected from the server.");
     });
 
-    socket.on("connect_error", (error) => {
-      console.error("Connection error:", error.message);
+    socket.on("connect_error", (err) => {
+      console.error("Connection error:", err.message);
       setConnectionStatus("Connection failed");
     });
 
@@ -28,6 +35,63 @@ function App() {
       socket.disconnect();
     };
   }, []);
+
+  function createGame() {
+    setError("");
+
+    if (!playerName.trim()) {
+      setError("Please enter your player name.");
+      return;
+    }
+
+    if (!socket.connected) {
+      setError("Not connected to the server.");
+      return;
+    }
+
+    socket.emit("create-room", { playerName }, (response) => {
+      if (response.success) {
+        setRoom(response.room);
+      } else {
+        setError(response.message);
+      }
+    });
+  }
+
+  function joinGame() {
+    setError("");
+
+    if (!playerName.trim()) {
+      setError("Please enter your player name.");
+      return;
+    }
+
+    if (!roomCode.trim()) {
+      setError("Please enter a room invite code.");
+      return;
+    }
+
+    if (!socket.connected) {
+      setError("Not connected to the server.");
+      return;
+    }
+
+    socket.emit(
+      "join-room",
+      { playerName, code: roomCode },
+      (response) => {
+        if (response.success) {
+          setRoom(response.room);
+        } else {
+          setError(response.message);
+        }
+      },
+    );
+  }
+
+  if (room) {
+    return <GameLobby room={room} onLeave={() => setRoom(null)} />;
+  }
 
   return (
     <main className="home-page">
@@ -47,18 +111,34 @@ function App() {
 
       <section className="hero">
         <p className="eyebrow">YOUR TABLE. YOUR GAME.</p>
-
         <h1>
           Gather your party.
           <br />
           <span>Play your game.</span>
         </h1>
-
         <p className="hero-description">
           Your digital Commander tabletop. Bring your decks, invite your
           friends, and play together from anywhere.
         </p>
       </section>
+
+      <section className="player-entry">
+        <label htmlFor="playerName">Your Player Name</label>
+        <input
+          id="playerName"
+          type="text"
+          maxLength={20}
+          placeholder="Enter your name"
+          value={playerName}
+          onChange={(event) => setPlayerName(event.target.value)}
+        />
+      </section>
+
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
+      )}
 
       <section className="main-actions">
         <article className="action-card create-card">
@@ -68,9 +148,8 @@ function App() {
           <p className="card-description">
             Start a new Commander table and invite up to three other players.
           </p>
-          <button className="primary-button" disabled>
+          <button className="primary-button" onClick={createGame}>
             Create Game
-            <span>Coming soon</span>
           </button>
         </article>
 
@@ -81,9 +160,17 @@ function App() {
           <p className="card-description">
             Have an invite code? Join an existing table and take your seat.
           </p>
-          <button className="secondary-button" disabled>
+          <input
+            className="room-code-input"
+            type="text"
+            maxLength={6}
+            aria-label="Room invite code"
+            placeholder="Enter invite code"
+            value={roomCode}
+            onChange={(event) => setRoomCode(event.target.value.toUpperCase())}
+          />
+          <button className="secondary-button" onClick={joinGame}>
             Join Game
-            <span>Coming soon</span>
           </button>
         </article>
       </section>
