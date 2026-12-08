@@ -80,6 +80,34 @@
   letter-spacing: 1px;
 }
 
+.life-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -5px 0 15px;
+}
+
+.life-controls button {
+  min-width: 38px;
+  min-height: 34px;
+  border: 1px solid #b99b62;
+  border-radius: 5px;
+  background: #151d29;
+  color: #e7ca8b;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.life-controls button:hover {
+  background: #303b4b;
+}
+
+.life-controls .reset-life-button {
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+
 .player-zones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

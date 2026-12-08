@@ -1,12 +1,51 @@
+import { useEffect, useState } from "react";
+import socket from "../services/socket";
 import "./Battlefield.css";
 
 function Battlefield({ players, currentPlayerId }) {
+  const [playerLives, setPlayerLives] = useState(() =>
+    Object.fromEntries(players.map((player) => [player.id, player.life ?? 40])),
+  );
+
+  useEffect(() => {
+    function handleLifeUpdate(data) {
+      setPlayerLives((currentLives) => ({
+        ...currentLives,
+        [data.playerId]: data.life,
+      }));
+    }
+
+    socket.on("life-updated", handleLifeUpdate);
+
+    return () => {
+      socket.off("life-updated", handleLifeUpdate);
+    };
+  }, []);
+
+  function changeLife(amount) {
+    socket.emit("change-life", { amount }, (response) => {
+      if (!response?.success) {
+        console.error(response?.message ?? "Could not change life total.");
+      }
+    });
+  }
+
+  function resetLife() {
+    socket.emit("reset-life", (response) => {
+      if (!response?.success) {
+        console.error(response?.message ?? "Could not reset life total.");
+      }
+    });
+  }
+
   const opponents = players.filter((player) => player.id !== currentPlayerId);
   const currentPlayer = players.find(
     (player) => player.id === currentPlayerId,
   );
 
   function PlayerPanel({ player, isCurrentPlayer = false }) {
+    const life = playerLives[player.id] ?? player.life ?? 40;
+
     return (
       <section
         className={`player-panel ${isCurrentPlayer ? "current-player" : ""}`}
@@ -22,9 +61,23 @@ function Battlefield({ players, currentPlayerId }) {
 
         <div className="life-total">
           <span aria-hidden="true">❤️</span>
-          <strong>40</strong>
+          <strong>{life}</strong>
           <span className="life-label">LIFE</span>
         </div>
+
+        {isCurrentPlayer && (
+          <div className="life-controls">
+            <button aria-label="Decrease life by 1" onClick={() => changeLife(-1)}>
+              −
+            </button>
+            <button aria-label="Increase life by 1" onClick={() => changeLife(1)}>
+              +
+            </button>
+            <button className="reset-life-button" onClick={resetLife}>
+              Reset to 40
+            </button>
+          </div>
+        )}
 
         <div className="player-zones">
           <div className="zone-placeholder">
