@@ -7,11 +7,11 @@ function App() {
 
   useEffect(() => {
     socket.on("connect", () => {
-      setConnectionStatus("Connected to TableAtHome server");
+      setConnectionStatus("Online");
     });
 
     socket.on("disconnect", () => {
-      setConnectionStatus("Disconnected from server");
+      setConnectionStatus("Offline");
     });
 
     socket.on("connect_error", (error) => {
@@ -30,13 +30,84 @@ function App() {
   }, []);
 
   return (
-    <main className="app">
-      <h1>TableAtHome</h1>
-      <p>Your digital Commander tabletop.</p>
-      <div className="connection-status" role="status" aria-live="polite">
-        <span>Status:</span>
-        <strong>{connectionStatus}</strong>
-      </div>
+    <main className="home-page">
+      <header className="top-bar">
+        <a className="brand" href="/">
+          <span className="brand-icon">T</span>
+          <span>TableAtHome</span>
+        </a>
+
+        <div className="server-status">
+          <span
+            className={`status-dot ${connectionStatus === "Online" ? "online" : ""}`}
+          ></span>
+          Server: {connectionStatus}
+        </div>
+      </header>
+
+      <section className="hero">
+        <p className="eyebrow">YOUR TABLE. YOUR GAME.</p>
+
+        <h1>
+          Gather your party.
+          <br />
+          <span>Play your game.</span>
+        </h1>
+
+        <p className="hero-description">
+          Your digital Commander tabletop. Bring your decks, invite your
+          friends, and play together from anywhere.
+        </p>
+      </section>
+
+      <section className="main-actions">
+        <article className="action-card create-card">
+          <div className="card-icon">+</div>
+          <p className="card-label">START A GAME</p>
+          <h2>Create a Game</h2>
+          <p className="card-description">
+            Start a new Commander table and invite up to three other players.
+          </p>
+          <button className="primary-button" disabled>
+            Create Game
+            <span>Coming soon</span>
+          </button>
+        </article>
+
+        <article className="action-card join-card">
+          <div className="card-icon">↗</div>
+          <p className="card-label">JOIN YOUR FRIENDS</p>
+          <h2>Join a Game</h2>
+          <p className="card-description">
+            Have an invite code? Join an existing table and take your seat.
+          </p>
+          <button className="secondary-button" disabled>
+            Join Game
+            <span>Coming soon</span>
+          </button>
+        </article>
+      </section>
+
+      <section className="deck-section">
+        <div>
+          <p className="card-label">YOUR COLLECTION</p>
+          <h2>Manage your decks</h2>
+          <p>
+            Import a deck or build one from scratch. Your next game starts
+            here.
+          </p>
+        </div>
+
+        <button className="deck-button" disabled>
+          Deck Builder
+          <span>Coming soon</span>
+        </button>
+      </section>
+
+      <footer className="footer">
+        <span>TableAtHome</span>
+        <span>A place at the table for everyone.</span>
+      </footer>
     </main>
   );
 }
