@@ -1,0 +1,194 @@
+.battlefield-page {
+  min-height: 100vh;
+  padding: 20px 3%;
+  background: #11151d;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.battlefield-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #394454;
+}
+
+.game-label,
+.player-seat {
+  color: #c4a66e;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.opponents-area {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.player-panel {
+  padding: 15px;
+  border: 1px solid #394454;
+  border-radius: 9px;
+  background: #202a38;
+}
+
+.current-player {
+  border-color: #b99b62;
+}
+
+.player-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-header h2 {
+  margin: 5px 0 0;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+}
+
+.battlefield-host {
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #594b30;
+  color: #e7ca8b;
+  font-size: 0.65rem;
+  font-weight: bold;
+}
+
+.life-total {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 17px 0;
+}
+
+.life-total strong {
+  font-size: 2rem;
+  color: #f1f5f9;
+}
+
+.life-label {
+  color: #94a3b8;
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+}
+
+.player-zones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.zone-placeholder {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 5px;
+  background: #151d29;
+  color: #aab4c2;
+  font-size: 0.7rem;
+}
+
+.zone-placeholder strong {
+  color: #f1f5f9;
+}
+
+.main-battlefield {
+  min-height: 230px;
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #394454;
+  border-radius: 10px;
+  background: #19251f;
+}
+
+.battlefield-title {
+  color: #aab4c2;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.battlefield-card-area {
+  min-height: 175px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c4a66e;
+}
+
+.battlefield-card-area p {
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+}
+
+.battlefield-card-area span {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.your-player-area {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 2fr;
+  gap: 15px;
+}
+
+.your-hand {
+  padding: 15px;
+  border: 1px solid #394454;
+  border-radius: 9px;
+  background: #202a38;
+}
+
+.hand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hand-header h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+}
+
+.hand-header span {
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+.hand-placeholder {
+  min-height: 110px;
+  display: grid;
+  place-items: center;
+  color: #7f8b9b;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 850px) {
+  .opponents-area {
+    grid-template-columns: 1fr;
+  }
+
+  .your-player-area {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .battlefield-page {
+    padding: 15px;
+  }
+
+  .game-label {
+    font-size: 0.6rem;
+  }
+}
